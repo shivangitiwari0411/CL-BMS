@@ -1,0 +1,22 @@
+# Java
+*.class
+*.log
+
+# Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ
+.idea/
+*.iml
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-secret.properties
+
+# OS files
+.DS_Store
+Thumbs.db

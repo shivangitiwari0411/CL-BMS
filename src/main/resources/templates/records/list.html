@@ -1,0 +1,483 @@
+
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title th:text="${title + ' | CL BMS'}">CL BMS</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/clbms-layout.css}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6fb;
+            color: #26334a;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        /* PAGE */
+
+        .records-page {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 38px 35px;
+        }
+
+        /* PAGE HEADER */
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .page-heading {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .page-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #7768d8;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+        }
+
+        .page-label::before {
+            content: "";
+            width: 22px;
+            height: 2px;
+            border-radius: 5px;
+            background: #8373e8;
+        }
+
+        .page-heading h1 {
+            margin: 0;
+            font-family: 'Manrope', sans-serif;
+            font-size: 29px;
+            font-weight: 800;
+            color: #192b45;
+            letter-spacing: -.6px;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: #8993a5;
+            font-size: 13px;
+        }
+
+        /* ADD BUTTON */
+
+        .add-record-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 12px 21px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #6658df, #8975ed);
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 6px 16px rgba(102,88,223,.22);
+            transition: .25s ease;
+        }
+
+        .add-record-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 20px rgba(102,88,223,.3);
+            color: white;
+        }
+
+        .add-icon {
+            font-size: 19px;
+            line-height: 1;
+        }
+
+        /* MESSAGE */
+
+        .success-message {
+            padding: 13px 17px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            background: #eafaf3;
+            border: 1px solid #c9f0dd;
+            color: #21845a;
+            font-size: 13px;
+        }
+
+        /* TABLE CARD */
+
+        .records-card {
+            background: #fff;
+            border: 1px solid #eaedf4;
+            border-radius: 16px;
+            box-shadow: 0 5px 22px rgba(30,45,75,.045);
+            overflow: hidden;
+        }
+
+        .table-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 21px 24px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .table-top h2 {
+            margin: 0;
+            color: #263650;
+            font-family: 'Manrope', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .table-top span {
+            color: #929bad;
+            font-size: 12px;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        thead {
+            background: #f8f9fd;
+        }
+
+        th {
+            padding: 16px 20px;
+            color: #78849a;
+            font-size: 10px;
+            font-weight: 800;
+            text-align: left;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        td {
+            padding: 16px 20px;
+            color: #46536a;
+            font-size: 13px;
+            border-bottom: 1px solid #f0f2f7;
+        }
+
+        tbody tr {
+            transition: background .2s ease;
+        }
+
+        tbody tr:hover {
+            background: #fafaff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ACTIONS */
+
+        .action-cell {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 13px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .download-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 13px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+    color: #16836c;
+    background: #e9f9f4;
+    border: 1px solid #ccefe4;
+}
+
+.download-btn:hover {
+    background: #16836c;
+    color: white;
+}
+
+        .edit-btn {
+            color: #6658d9;
+            background: #f0efff;
+            border: 1px solid #e5e2ff;
+        }
+
+        .edit-btn:hover {
+            background: #6658d9;
+            color: white;
+        }
+
+        .delete-btn {
+            color: #d65b69;
+            background: #fff0f1;
+            border: 1px solid #ffdddd;
+        }
+
+        .delete-btn:hover {
+            background: #dc5363;
+            color: white;
+        }
+
+        .delete-form {
+            margin: 0;
+        }
+
+        /* EMPTY STATE */
+
+        .empty-state {
+            padding: 55px 20px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 55px;
+            height: 55px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: #f1efff;
+            color: #7767df;
+            font-size: 25px;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 7px;
+            color: #34415a;
+            font-family: 'Manrope', sans-serif;
+            font-size: 16px;
+        }
+
+        .empty-state p {
+            margin: 0 0 18px;
+            color: #929bad;
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 900px) {
+            .records-page {
+                padding: 28px 22px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .records-page {
+                padding: 22px 14px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
+
+            .add-record-btn {
+                width: 100%;
+            }
+
+            .table-top {
+                padding: 17px;
+            }
+
+            th, td {
+                padding: 13px 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/sidebar :: sidebar(${key})}"></div>
+
+<div class="main-wrapper">
+
+    <main class="records-page">
+
+        <!-- PAGE HEADER -->
+
+        <section class="page-header">
+
+            <div class="page-heading">
+
+                <span class="page-label">Business Management</span>
+
+                <h1 th:text="${title}">Contacts</h1>
+
+                <p>Manage and organize your business information in one place.</p>
+
+            </div>
+
+            <a class="add-record-btn"
+               th:href="@{/{k}/new(k=${key})}">
+
+                <span class="add-icon">+</span>
+                Add New
+            </a>
+
+        </section>
+
+        <!-- MESSAGE -->
+
+        <div class="success-message"
+             th:if="${msg}"
+             th:text="${msg}">
+        </div>
+
+        <!-- RECORDS TABLE -->
+
+        <section class="records-card">
+
+            <div class="table-top">
+
+                <h2 th:text="${title + ' Records'}">Records</h2>
+
+                <span>Business Management System</span>
+
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                    <tr>
+                        <th th:each="c : ${columns}"
+                            th:text="${c}">
+                        </th>
+
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="r : ${rows}">
+
+                        <td th:each="v : ${r.cells()}"
+                            th:text="${v}">
+                        </td>
+
+                        <td>
+
+                            <div class="action-cell">
+
+                                <a class="edit-btn"
+                                   th:href="@{/{k}/{id}/edit(k=${key},id=${r.id()})}">
+                                    Edit
+                                </a>
+                                <a class="download-btn"
+                                   th:if="${key == 'invoices'}"
+                                   th:href="@{/{k}/{id}/download(k=${key},id=${r.id()})}">
+                                    ↓ PDF
+                                </a>
+
+                                <form class="delete-form"
+                                      th:action="@{/{k}/{id}/delete(k=${key},id=${r.id()})}"
+                                      method="post"
+                                      onsubmit="return confirm('Are you sure you want to delete this record?')">
+
+                                    <button class="delete-btn" type="submit">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    <!-- EMPTY STATE -->
+
+                    <tr th:if="${#lists.isEmpty(rows)}">
+
+                        <td th:colspan="${#lists.size(columns) + 1}">
+
+                            <div class="empty-state">
+
+                                <div class="empty-icon">▤</div>
+
+                                <h3>No Records Found</h3>
+
+                                <p>Start by adding your first record.</p>
+
+                                <a class="add-record-btn"
+                                   th:href="@{/{k}/new(k=${key})}">
+                                    <span class="add-icon">+</span>
+                                    Add First Record
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

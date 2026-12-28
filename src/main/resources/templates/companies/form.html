@@ -1,0 +1,378 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Client Form | CL BMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/clbms-layout.css}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f5f6fb;
+            color: #20243a;
+        }
+
+        .form-page {
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 0 22px;
+        }
+
+        .page-heading {
+            margin-bottom: 24px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 8px;
+            font-size: 28px;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: #85899a;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            border: 1px solid #ececf5;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 5px 22px rgba(35, 35, 75, .045);
+        }
+
+        .section-heading {
+            font-size: 17px;
+            margin: 0 0 20px;
+            color: #373b54;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .field label {
+            font-size: 13px;
+            font-weight: 650;
+            color: #555a70;
+        }
+
+        .required {
+            color: #df5656;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #dedfeb;
+            border-radius: 9px;
+            background: #fff;
+            color: #30344a;
+            font-size: 14px;
+            outline: none;
+            font-family: inherit;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: #7766e8;
+            box-shadow: 0 0 0 3px rgba(119, 102, 232, .1);
+        }
+
+        .field textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .field small {
+            font-size: 11px;
+            color: #999daf;
+        }
+
+        .form-divider {
+            border: none;
+            border-top: 1px solid #eeeef5;
+            margin: 27px 0;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 27px;
+        }
+
+        .save-btn,
+        .cancel-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 21px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 650;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .save-btn {
+            border: none;
+            color: white;
+            background: linear-gradient(135deg, #6658df, #8872ed);
+        }
+
+        .save-btn:hover {
+            opacity: .9;
+        }
+
+        .cancel-btn {
+            color: #60647a;
+            background: #f0f0f6;
+        }
+
+        .cancel-btn:hover {
+            background: #e7e7f0;
+        }
+
+        @media (max-width: 650px) {
+            .form-page {
+                padding: 0 13px;
+            }
+
+            .form-card {
+                padding: 20px 16px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full-width {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .save-btn,
+            .cancel-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/sidebar :: sidebar('companies')}"></div>
+<div class="main-wrapper">
+<main class="form-page">
+
+    <div class="page-heading">
+        <h1 th:text="${c.id == null ? 'Add New Client' : 'Edit Client'}">
+            Add New Client
+        </h1>
+
+        <p>
+            Enter the client's business information and contact details.
+        </p>
+    </div>
+
+    <section class="form-card">
+
+        <form th:action="@{/companies/save}" method="post">
+
+            <input type="hidden" name="id" th:value="${c.id}">
+
+            <h2 class="section-heading">Business Information</h2>
+
+            <div class="form-grid">
+
+                <div class="field full-width">
+                    <label>
+                        Client / Company Name <span class="required">*</span>
+                    </label>
+
+                    <input
+                            type="text"
+                            name="name"
+                            th:value="${c.name}"
+                            placeholder="Enter company name"
+                            required
+                            maxlength="200">
+                </div>
+
+                <div class="field">
+                    <label>Business Sector</label>
+
+                    <select name="sector">
+                        <option value="Corporate"
+                                th:selected="${c.sector == 'Corporate'}">
+                            Corporate
+                        </option>
+
+                        <option value="MSME"
+                                th:selected="${c.sector == 'MSME'}">
+                            MSME
+                        </option>
+
+                        <option value="Startup"
+                                th:selected="${c.sector == 'Startup'}">
+                            Startup
+                        </option>
+
+                        <option value="College"
+                                th:selected="${c.sector == 'College'}">
+                            College
+                        </option>
+
+                        <option value="Government"
+                                th:selected="${c.sector == 'Government'}">
+                            Government
+                        </option>
+
+                        <option value="Bank"
+                                th:selected="${c.sector == 'Bank'}">
+                            Bank
+                        </option>
+
+                        <option value="Other"
+                                th:selected="${c.sector == 'Other'}">
+                            Other
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>City</label>
+
+                    <input
+                            type="text"
+                            name="city"
+                            th:value="${c.city}"
+                            placeholder="Enter city">
+                </div>
+
+                <div class="field">
+                    <label>Website</label>
+
+                    <input
+                            type="url"
+                            name="website"
+                            th:value="${c.website}"
+                            placeholder="https://example.com">
+                    <small>Include https:// in the website address.</small>
+                </div>
+
+                <div class="field">
+                    <label>Client Status</label>
+
+                    <select name="status">
+                        <option value="new"
+                                th:selected="${c.status == 'new'}">
+                            New
+                        </option>
+
+                        <option value="contacted"
+                                th:selected="${c.status == 'contacted'}">
+                            Contacted
+                        </option>
+
+                        <option value="prospect"
+                                th:selected="${c.status == 'prospect'}">
+                            Prospect
+                        </option>
+
+                        <option value="active"
+                                th:selected="${c.status == 'active'}">
+                            Active
+                        </option>
+
+                        <option value="inactive"
+                                th:selected="${c.status == 'inactive'}">
+                            Inactive
+                        </option>
+
+                        <option value="lost"
+                                th:selected="${c.status == 'lost'}">
+                            Lost
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field full-width">
+                    <label>Business Address</label>
+
+                    <textarea
+                            name="address"
+                            th:text="${c.address}"
+                            placeholder="Enter complete business address"></textarea>
+                </div>
+
+            </div>
+
+            <hr class="form-divider">
+
+            <h2 class="section-heading">Additional Information</h2>
+
+            <div class="form-grid">
+
+                <div class="field full-width">
+                    <label>Internal Notes</label>
+
+                    <textarea
+                            name="notes"
+                            th:text="${c.notes}"
+                            placeholder="Add important information about this client..."></textarea>
+
+                    <small>
+                        These notes can help your team maintain client records.
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <a class="cancel-btn" th:href="@{/companies}">
+                    Cancel
+                </a>
+
+                <button class="save-btn" type="submit">
+                    Save Client
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<aside class="sidebar" id="sidebar" th:fragment="sidebar(active)">
+
+    <div class="brand">
+
+        <div class="brand-icon">CL</div>
+
+        <div>
+            <div class="brand-name">CEREBRAL LAB</div>
+            <div class="brand-subtitle">BUSINESS MANAGEMENT</div>
+        </div>
+
+    </div>
+
+    <div class="sidebar-content">
+
+        <div class="menu-heading">MAIN MENU</div>
+
+        <a th:href="@{/}" class="menu-item"
+           th:classappend="${active == 'dashboard'} ? ' active' : ''">
+            <span class="menu-icon">▦</span>
+            Dashboard
+        </a>
+
+        <a th:href="@{/companies}" class="menu-item"
+           th:classappend="${active == 'companies'} ? ' active' : ''">
+            <span class="menu-icon">▣</span>
+            Companies
+        </a>
+
+        <a th:href="@{/contacts}" class="menu-item"
+           th:classappend="${active == 'contacts'} ? ' active' : ''">
+            <span class="menu-icon">♙</span>
+            Contacts
+        </a>
+
+        <div class="menu-heading">BUSINESS OPERATIONS</div>
+
+        <a th:href="@{/followups}" class="menu-item"
+           th:classappend="${active == 'followups'} ? ' active' : ''">
+            <span class="menu-icon">◷</span>
+            Follow-ups
+        </a>
+
+        <a th:href="@{/trainings}" class="menu-item"
+           th:classappend="${active == 'trainings'} ? ' active' : ''">
+            <span class="menu-icon">▤</span>
+            Trainings
+        </a>
+
+        <a th:href="@{/quotations}" class="menu-item"
+           th:classappend="${active == 'quotations'} ? ' active' : ''">
+            <span class="menu-icon">▧</span>
+            Quotations
+        </a>
+
+        <div class="menu-heading">FINANCE</div>
+
+        <a th:href="@{/invoices}" class="menu-item"
+           th:classappend="${active == 'invoices'} ? ' active' : ''">
+            <span class="menu-icon">▨</span>
+            Invoices
+        </a>
+
+        <a th:href="@{/payments}" class="menu-item"
+           th:classappend="${active == 'payments'} ? ' active' : ''">
+            <span class="menu-icon">◈</span>
+            Payments
+        </a>
+
+        <div class="menu-heading">MANAGEMENT</div>
+
+        <a th:href="@{/reports}" class="menu-item"
+           th:classappend="${active == 'reports'} ? ' active' : ''">
+            <span class="menu-icon">▥</span>
+            Reports
+        </a>
+
+        <a th:href="@{/teams}" class="menu-item"
+           th:classappend="${active == 'teams'} ? ' active' : ''">
+            <span class="menu-icon">♙</span>
+            Teams
+        </a>
+
+        <a th:href="@{/settings}" class="menu-item"
+           th:classappend="${active == 'settings'} ? ' active' : ''">
+            <span class="menu-icon">⚙</span>
+            Settings
+        </a>
+
+    </div>
+
+    <div class="sidebar-bottom">
+
+        <div class="security-note">
+            <strong>● Secure Workspace</strong>
+            <span>Your business data is protected.</span>
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="sidebar-logout">
+                ↪ &nbsp; Logout
+            </button>
+        </form>
+
+    </div>
+
+    <script>
+        // Gives every page a menu button on small screens.
+        document.addEventListener('DOMContentLoaded', function () {
+            if (document.getElementById('menuToggle')) return; // dashboard has its own
+            const bar = document.getElementById('sidebar');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'menu-toggle menu-toggle-floating';
+            btn.setAttribute('aria-label', 'Toggle navigation');
+            btn.textContent = '☰';
+            document.body.appendChild(btn);
+            btn.addEventListener('click', function () { bar.classList.toggle('open'); });
+            document.addEventListener('click', function (e) {
+                if (!bar.contains(e.target) && e.target !== btn) bar.classList.remove('open');
+            });
+        });
+    </script>
+
+</aside>
+
+</body>
+</html>
+

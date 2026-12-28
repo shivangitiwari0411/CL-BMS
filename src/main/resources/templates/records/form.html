@@ -1,0 +1,247 @@
+
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title th:text="${title + ' | CL BMS'}">CL BMS</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/clbms-layout.css}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f6fb;
+            color: #292d46;
+        }
+
+        .form-page {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 0 22px;
+        }
+
+        .form-card {
+            background: white;
+            border: 1px solid #ececf5;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(35,35,75,.045);
+        }
+
+        .form-heading {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eeeef5;
+        }
+
+        .form-heading h1 {
+            margin: 0 0 8px;
+            font-size: 26px;
+        }
+
+        .form-heading p {
+            margin: 0;
+            color: #85899a;
+            font-size: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0,1fr));
+            gap: 20px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .field span {
+            font-size: 13px;
+            font-weight: 650;
+            color: #555a70;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #dedfeb;
+            border-radius: 8px;
+            background: white;
+            color: #34384e;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #7565e7;
+            box-shadow: 0 0 0 3px rgba(117,101,231,.09);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid #eeeef5;
+        }
+
+        .save-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg,#6658df,#8872ed);
+            color: white;
+            font-size: 14px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .cancel-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: #f0f0f5;
+            color: #62667a;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: #fff0f0;
+            color: #bd4a4a;
+            font-size: 13px;
+        }
+
+        @media(max-width:600px) {
+            .form-page {
+                padding: 0 12px;
+                margin: 22px auto;
+            }
+
+            .form-card {
+                padding: 20px 16px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full-width {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .form-actions a,
+            .form-actions button {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/sidebar :: sidebar(${key})}"></div>
+
+<div class="main-wrapper">
+
+    <main class="form-page">
+
+        <section class="form-card">
+
+            <div class="form-heading">
+                <h1 th:text="${id == null ? 'Add New ' + title : 'Edit ' + title}">
+                    Add New Record
+                </h1>
+
+                <p>Enter the details below and save your information.</p>
+            </div>
+
+            <p class="message" th:if="${msg}" th:text="${msg}"></p>
+
+            <form th:action="@{/{k}/save(k=${key})}" method="post">
+
+                <input type="hidden" name="id" th:value="${id}">
+
+                <div class="form-grid">
+
+                    <label class="field"
+                           th:each="f : ${fields}"
+                           th:classappend="${f.type() == 'text' && f.name() == 'notes' ? ' full-width' : ''}">
+
+                        <span th:text="${f.label()}">Field</span>
+
+                        <select th:if="${f.type() == 'select'}"
+                                th:name="${f.name()}"
+                                th:required="${f.required()}">
+
+                            <option value="">Select</option>
+
+                            <option th:each="o : ${f.options()}"
+                                    th:value="${o.key}"
+                                    th:text="${o.value}"
+                                    th:selected="${o.key == f.value()}">
+                            </option>
+
+                        </select>
+
+                        <input th:unless="${f.type() == 'select'}"
+                               th:type="${f.type()}"
+                               th:name="${f.name()}"
+                               th:value="${f.value()}"
+                               th:required="${f.required()}"
+                               step="any">
+
+                    </label>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <a class="cancel-btn" th:href="@{/{k}(k=${key})}">
+                        Cancel
+                    </a>
+
+                    <button class="save-btn" type="submit">
+                        Save
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
