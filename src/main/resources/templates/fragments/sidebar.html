@@ -91,6 +91,25 @@
             <span class="menu-icon">⚙</span>
             Settings
         </a>
+        <!-- Admin Only: Login History -->
+        <!--<a th:if="${#authorization.expression('hasAuthority(''ADMIN'')')}"
+           th:href="@{/login-history}"
+           class="menu-item"
+           th:classappend="${active == 'login-history'} ? ' active' : ''">
+
+            <span class="menu-icon">◷</span>
+            Login History
+        </a>-->
+
+        <a th:if="${isAdmin}"
+           th:href="@{/login-history}"
+           class="menu-item"
+           th:classappend="${active == 'login-history'} ? ' active' : ''">
+
+            <span class="menu-icon">◷</span>
+            Login History
+        </a>
+
 
     </div>
 
