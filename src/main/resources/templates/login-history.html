@@ -16,7 +16,9 @@
           rel="stylesheet">
 
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
@@ -37,6 +39,7 @@
             align-items: center;
             margin-bottom: 25px;
             gap: 15px;
+            flex-wrap: wrap;
         }
 
         .page-heading h1 {
@@ -52,6 +55,13 @@
             font-size: 13px;
         }
 
+        .heading-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
         .admin-tag {
             background: #e5f5f1;
             color: #168b75;
@@ -61,9 +71,29 @@
             font-weight: 700;
         }
 
+        .invoice-history-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            background: #193b60;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .invoice-history-btn:hover {
+            background: #24527e;
+            color: white;
+            transform: translateY(-1px);
+        }
+
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 18px;
             margin-bottom: 25px;
         }
@@ -73,7 +103,7 @@
             border: 1px solid #e9edf3;
             border-radius: 13px;
             padding: 21px;
-            box-shadow: 0 3px 12px rgba(16,36,62,.035);
+            box-shadow: 0 3px 12px rgba(16, 36, 62, .035);
         }
 
         .stat-label {
@@ -90,8 +120,17 @@
             color: #10243e;
         }
 
-        .stat-card.success .stat-value { color: #159779; }
-        .stat-card.failed .stat-value { color: #e05252; }
+        .stat-card.success .stat-value {
+            color: #159779;
+        }
+
+        .stat-card.failed .stat-value {
+            color: #e05252;
+        }
+
+        .stat-card.invoice .stat-value {
+            color: #5965c9;
+        }
 
         .history-panel {
             background: white;
@@ -135,7 +174,9 @@
             outline: none;
         }
 
-        .filter-form input { width: 210px; }
+        .filter-form input {
+            width: 210px;
+        }
 
         .filter-form button {
             height: 39px;
@@ -148,12 +189,18 @@
             cursor: pointer;
         }
 
-        .table-wrap { overflow-x: auto; }
+        .filter-form button:hover {
+            background: #24527e;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 950px;
+            min-width: 1080px;
         }
 
         th {
@@ -165,6 +212,7 @@
             letter-spacing: .7px;
             text-transform: uppercase;
             font-weight: 700;
+            white-space: nowrap;
         }
 
         td {
@@ -175,10 +223,24 @@
             vertical-align: middle;
         }
 
-        tbody tr:hover { background: #fafcff; }
+        tbody tr:hover {
+            background: #fafcff;
+        }
 
         .username {
             color: #193b60;
+            font-weight: 700;
+        }
+
+        .invoice-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 35px;
+            padding: 6px 11px;
+            border-radius: 7px;
+            background: #edf0ff;
+            color: #5965c9;
             font-weight: 700;
         }
 
@@ -266,13 +328,41 @@
             pointer-events: none;
         }
 
+        @media(max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
         @media(max-width: 700px) {
-            .history-content { padding: 18px 13px; }
-            .stats-grid { grid-template-columns: 1fr; }
-            .page-heading { align-items: flex-start; }
-            .panel-header { align-items: flex-start; }
-            .filter-form { width: 100%; }
-            .filter-form input { width: 100%; flex: 1; }
+            .history-content {
+                padding: 18px 13px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+            }
+
+            .heading-actions {
+                width: 100%;
+            }
+
+            .panel-header {
+                align-items: flex-start;
+            }
+
+            .filter-form {
+                width: 100%;
+            }
+
+            .filter-form input {
+                width: 100%;
+                flex: 1;
+            }
         }
     </style>
 </head>
@@ -285,13 +375,25 @@
 
     <main class="history-content">
 
+        <!-- Page Heading -->
         <div class="page-heading">
+
             <div>
                 <h1>Login History</h1>
                 <p>Monitor user authentication activity and access records.</p>
             </div>
 
-            <span class="admin-tag">● ADMIN ACCESS</span>
+            <div class="heading-actions">
+
+                <a th:href="@{/invoice-history}"
+                   class="invoice-history-btn">
+                    View Invoice History →
+                </a>
+
+                <span class="admin-tag">● ADMIN ACCESS</span>
+
+            </div>
+
         </div>
 
         <!-- Summary Cards -->
@@ -315,9 +417,15 @@
                      th:text="${failedLogins}">0</div>
             </div>
 
+            <div class="stat-card invoice">
+                <div class="stat-label">TOTAL INVOICES GENERATED</div>
+                <div class="stat-value"
+                     th:text="${totalInvoices}">0</div>
+            </div>
+
         </div>
 
-        <!-- History Table -->
+        <!-- Authentication History Table -->
         <section class="history-panel">
 
             <div class="panel-header">
@@ -334,6 +442,7 @@
                            th:value="${q}">
 
                     <select name="status">
+
                         <option value="ALL"
                                 th:selected="${status == 'ALL'}">
                             All Status
@@ -348,6 +457,7 @@
                                 th:selected="${status == 'FAILED'}">
                             Failed
                         </option>
+
                     </select>
 
                     <button type="submit">Filter</button>
@@ -359,9 +469,11 @@
             <div class="table-wrap">
 
                 <table>
+
                     <thead>
                     <tr>
                         <th>User</th>
+                        <th>Invoices Generated</th>
                         <th>Status</th>
                         <th>Login Time</th>
                         <th>Logout Time</th>
@@ -377,6 +489,13 @@
                         <td>
                             <span class="username"
                                   th:text="${h.username}">admin</span>
+                        </td>
+
+                        <td>
+                            <span class="invoice-count"
+                                  th:text="${invoiceCounts[h.username] != null ? invoiceCounts[h.username] : 0}">
+                                0
+                            </span>
                         </td>
 
                         <td>
@@ -413,7 +532,7 @@
                     </tr>
 
                     <tr th:if="${#lists.isEmpty(records)}">
-                        <td colspan="6">
+                        <td colspan="7">
                             <div class="empty-state">
                                 No login records found.
                             </div>
@@ -421,6 +540,7 @@
                     </tr>
 
                     </tbody>
+
                 </table>
 
             </div>

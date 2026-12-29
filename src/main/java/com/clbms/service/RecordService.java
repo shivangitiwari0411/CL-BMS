@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 /** Contacts, follow-ups and trainings. */
 @Service @Transactional
@@ -133,7 +135,20 @@ public class RecordService {
     if (b instanceof FollowUp f && f.contact != null && !f.contact.company.id.equals(f.company.id))
       throw bad("Contact belongs to another company");
     finance.check(b, old);
-    if (id == null) em.persist(b);
+
+    if (id == null) {
+      if (b instanceof Invoice invoice) {
+        Authentication auth =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth != null && auth.isAuthenticated()
+                && !"anonymousUser".equals(auth.getPrincipal())) {
+          invoice.createdByUsername = auth.getName();
+        }
+      }
+
+      em.persist(b);
+    }
     if (b instanceof Payment x) {
       finance.refresh(x.invoice);
       if (previous != null && previous != x.invoice) finance.refresh(previous);

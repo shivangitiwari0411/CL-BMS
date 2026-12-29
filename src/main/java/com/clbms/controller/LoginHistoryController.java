@@ -14,18 +14,26 @@ import org.springframework.web.server.ResponseStatusException;
 import java.security.Principal;
 import java.util.List;
 import java.util.stream.Collectors;
+import com.clbms.entity.Invoice;
+import jakarta.persistence.EntityManager;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Controller
 public class LoginHistoryController {
 
     private final LoginHistoryRepository historyRepository;
     private final UserRepository userRepository;
+    private final EntityManager em;
 
     public LoginHistoryController(
             LoginHistoryRepository historyRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            EntityManager em) {
+
         this.historyRepository = historyRepository;
         this.userRepository = userRepository;
+        this.em = em;
     }
 
     @GetMapping("/login-history")
@@ -102,6 +110,34 @@ public class LoginHistoryController {
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("totalRecords", filtered.size());
 
+        // Total invoices generated
+        Long totalInvoices = em.createQuery(
+                "select count(i) from Invoice i", Long.class
+        ).getSingleResult();
+
+// Invoice count grouped by creator
+        List<Object[]> invoiceRows = em.createQuery(
+                "select i.createdByUsername, count(i) " +
+                        "from Invoice i " +
+                        "group by i.createdByUsername",
+                Object[].class
+        ).getResultList();
+
+        Map<String, Long> invoiceCounts = new LinkedHashMap<>();
+
+        for (Object[] row : invoiceRows) {
+            String username = (String) row[0];
+            Long count = (Long) row[1];
+
+            String displayName = (username == null || username.isBlank())
+                    ? "Unknown / Older Invoices"
+                    : username;
+
+            invoiceCounts.put(displayName, count);
+        }
+
+        model.addAttribute("totalInvoices", totalInvoices);
+        model.addAttribute("invoiceCounts", invoiceCounts);
         return "login-history";
     }
 }

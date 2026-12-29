@@ -1,0 +1,462 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CL-BMS | Invoice History</title>
+
+    <link rel="stylesheet" th:href="@{/css/clbms-layout.css}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            color: #1c2d43;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .history-content {
+            padding: 30px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 25px;
+            margin: 0 0 7px;
+            color: #10243e;
+        }
+
+        .page-heading p {
+            color: #8996a8;
+            margin: 0;
+            font-size: 13px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #193b60;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .back-btn:hover {
+            background: #24527e;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e9edf3;
+            border-radius: 13px;
+            padding: 21px;
+            box-shadow: 0 3px 12px rgba(16, 36, 62, .035);
+        }
+
+        .stat-label {
+            color: #8996a8;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-family: 'Manrope', sans-serif;
+            font-size: 29px;
+            font-weight: 800;
+            margin-top: 10px;
+            color: #5965c9;
+        }
+
+        .history-panel {
+            background: white;
+            border: 1px solid #e9edf3;
+            border-radius: 13px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .panel-header {
+            padding: 21px 23px;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        .panel-header h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .panel-header p {
+            color: #8996a8;
+            font-size: 12px;
+            margin: 6px 0 0;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #8190a2;
+            text-align: left;
+            padding: 14px 17px;
+            font-size: 10px;
+            letter-spacing: .7px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        td {
+            padding: 15px 17px;
+            border-top: 1px solid #edf0f4;
+            font-size: 12px;
+            color: #526276;
+        }
+
+        tbody tr:hover {
+            background: #fafcff;
+        }
+
+        .username {
+            color: #193b60;
+            font-weight: 700;
+        }
+
+        .count-badge {
+            display: inline-block;
+            background: #edf0ff;
+            color: #5965c9;
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-weight: 700;
+        }
+
+        .invoice-number {
+            color: #193b60;
+            font-weight: 700;
+        }
+
+        .amount {
+            font-weight: 700;
+            color: #168b75;
+            white-space: nowrap;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            background: #e5f5f1;
+            color: #168b75;
+        }
+
+        .status-draft {
+            background: #fff5df;
+            color: #bd8426;
+        }
+
+        .status-cancelled {
+            background: #fff0ef;
+            color: #df5757;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 9px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .search-form input {
+            height: 39px;
+            border: 1px solid #e1e7ef;
+            border-radius: 7px;
+            padding: 0 12px;
+            width: 280px;
+            max-width: 100%;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .search-form button {
+            height: 39px;
+            border: 0;
+            border-radius: 7px;
+            padding: 0 18px;
+            background: #193b60;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .search-form button:hover {
+            background: #24527e;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 15px;
+            color: #8996a8;
+            font-size: 13px;
+        }
+
+        .section-space {
+            margin-top: 25px;
+        }
+
+        @media(max-width: 700px) {
+            .history-content {
+                padding: 18px 13px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-form input {
+                width: 100%;
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/sidebar :: sidebar('invoices')}"></div>
+
+<div class="main-wrapper">
+
+    <main class="history-content">
+
+        <!-- Heading -->
+        <div class="page-heading">
+
+            <div>
+                <h1>Invoice History</h1>
+                <p>Track invoices generated by every user in CL-BMS.</p>
+            </div>
+
+            <a th:href="@{/login-history}" class="back-btn">
+                ← Back to Login History
+            </a>
+
+        </div>
+
+        <!-- Summary -->
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-label">TOTAL INVOICES GENERATED</div>
+                <div class="stat-value"
+                     th:text="${totalInvoices}">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">INVOICES SHOWN</div>
+                <div class="stat-value"
+                     th:text="${filteredTotal}">0</div>
+            </div>
+
+        </div>
+
+        <!-- User-wise Invoice Count -->
+        <section class="history-panel">
+
+            <div class="panel-header">
+                <h2>User-wise Invoice Summary</h2>
+                <p>Total number of invoices generated by each user.</p>
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Total Invoices Generated</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="entry : ${invoiceCounts}">
+                        <td>
+                            <span class="username"
+                                  th:text="${entry.key}">
+                                admin
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="count-badge"
+                                  th:text="${entry.value}">
+                                0
+                            </span>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#maps.isEmpty(invoiceCounts)}">
+                        <td colspan="2">
+                            <div class="empty-state">
+                                No invoice records available.
+                            </div>
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Complete Invoice History -->
+        <section class="history-panel section-space">
+
+            <div class="panel-header">
+
+                <h2>Complete Invoice Records</h2>
+
+                <p>All invoices created by users, including their details.</p>
+
+                <form class="search-form"
+                      method="get"
+                      th:action="@{/invoice-history}">
+
+                    <input type="text"
+                           name="q"
+                           th:value="${q}"
+                           placeholder="Search invoice, client or username">
+
+                    <button type="submit">Search</button>
+
+                </form>
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                    <tr>
+                        <th>Invoice Number</th>
+                        <th>Client</th>
+                        <th>Created By</th>
+                        <th>Amount</th>
+                        <th>Issue Date</th>
+                        <th>Created At</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="i : ${invoices}">
+
+                        <td>
+                            <span class="invoice-number"
+                                  th:text="${i.number != null ? i.number : '-'}">
+                                INV-001
+                            </span>
+                        </td>
+
+                        <td th:text="${i.company != null ? i.company.name : '-'}">
+                            Client
+                        </td>
+
+                        <td>
+                            <span class="username"
+                                  th:text="${i.createdByUsername != null && !i.createdByUsername.isBlank() ? i.createdByUsername : 'Unknown / Older Invoice'}">
+                                admin
+                            </span>
+                        </td>
+
+                        <td class="amount"
+                            th:text="${i.amount != null ? '₹ ' + #numbers.formatDecimal(i.amount, 1, 'COMMA', 2, 'POINT') : '-'}">
+                            ₹ 0.00
+                        </td>
+
+                        <td th:text="${i.issueDate != null ? #temporals.format(i.issueDate, 'dd MMM yyyy') : '-'}">
+                            29 Dec 2026
+                        </td>
+
+                        <td th:text="${i.createdAt != null ? #temporals.format(i.createdAt.atZone(T(java.time.ZoneId).of('Asia/Kolkata')), 'dd MMM yyyy, hh:mm a') : '-'}">
+                            29 Dec 2026
+                        </td>
+
+                        <td>
+                            <span class="status"
+                                  th:classappend="${i.status == 'Draft'} ? ' status-draft' : (${i.status == 'Cancelled'} ? ' status-cancelled' : '')"
+                                  th:text="${i.status}">
+                                Issued
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(invoices)}">
+                        <td colspan="7">
+                            <div class="empty-state">
+                                No invoices found.
+                            </div>
+                        </td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
