@@ -1,0 +1,896 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Performance | CL BMS</title>
+
+    <link rel="stylesheet" href="/css/clbms-layout.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f4f7fb;
+            color: #17233d;
+        }
+
+        .main-wrapper {
+            margin-left: 255px;
+            padding: 28px 32px 45px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            margin: 0 0 6px;
+        }
+
+        .muted { color: #8290a5; font-size: 13px; }
+
+        .back-btn {
+            text-decoration: none;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            padding: 10px 15px;
+            border-radius: 9px;
+            color: #34445f;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .employee-card {
+            background: linear-gradient(120deg, #152b50, #234b78);
+            border-radius: 17px;
+            padding: 24px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 23px;
+            box-shadow: 0 9px 24px rgba(20, 45, 80, .12);
+        }
+
+        .employee-info {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: rgba(255,255,255,.16);
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .employee-info h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 21px;
+            margin: 0 0 5px;
+        }
+
+        .employee-info p {
+            margin: 3px 0;
+            color: #d0dced;
+            font-size: 13px;
+        }
+
+        .employee-status {
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            background: rgba(255,255,255,.15);
+        }
+
+        .filter-card {
+            background: white;
+            border: 1px solid #e8edf4;
+            border-radius: 13px;
+            padding: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 23px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #718097;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            min-width: 155px;
+            padding: 10px 12px;
+            border: 1px solid #dce4ee;
+            border-radius: 8px;
+            font-family: inherit;
+            color: #263650;
+            background: #fff;
+        }
+
+        .primary-btn {
+            border: 0;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            padding: 11px 17px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .export-btn {
+            border: 1px solid #dce4ee;
+            background: white;
+            color: #34445f;
+            padding: 10px 13px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .export-btn:hover, .back-btn:hover {
+            background: #f1f5fb;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 23px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e9eef5;
+            border-radius: 13px;
+            padding: 19px;
+            box-shadow: 0 3px 12px rgba(25, 45, 75, .025);
+        }
+
+        .stat-label {
+            color: #8190a5;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-family: 'Manrope', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            margin: 11px 0 5px;
+            color: #1b2d4c;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-note {
+            color: #8b98aa;
+            font-size: 11px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 18px;
+            margin-bottom: 23px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #e8edf4;
+            border-radius: 14px;
+            padding: 21px;
+            min-width: 0;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 19px;
+            flex-wrap: wrap;
+        }
+
+        .panel-heading h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .chart-wrap {
+            height: 280px;
+            position: relative;
+        }
+
+        .followup-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .followup-stat {
+            padding: 13px 9px;
+            background: #f6f8fc;
+            border-radius: 9px;
+            text-align: center;
+        }
+
+        .followup-stat strong {
+            display: block;
+            font-size: 21px;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .followup-stat span {
+            font-size: 10px;
+            color: #7f8ca0;
+            font-weight: 700;
+        }
+
+        .section-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            margin: 29px 0 14px;
+        }
+
+        .table-panel {
+            background: white;
+            border: 1px solid #e8edf4;
+            border-radius: 13px;
+            overflow: hidden;
+            margin-bottom: 19px;
+        }
+
+        .table-heading {
+            padding: 17px 19px;
+            border-bottom: 1px solid #edf1f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .table-heading h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 15px;
+            margin: 0;
+        }
+
+        .table-scroll { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            background: #f8fafd;
+            color: #8290a5;
+            text-align: left;
+            padding: 13px 17px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        td {
+            padding: 14px 17px;
+            border-top: 1px solid #f0f3f7;
+            font-size: 12px;
+            color: #45536a;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            background: #edf2f8;
+            color: #53647d;
+        }
+
+        .status.completed { background: #e8f8ef; color: #16834b; }
+        .status.pending { background: #fff5df; color: #a66b08; }
+        .status.cancelled { background: #fff0f0; color: #c44c4c; }
+        .status.issued { background: #eaf1ff; color: #2862c5; }
+
+        .empty-row {
+            text-align: center;
+            padding: 28px;
+            color: #9aa6b7;
+        }
+
+        .export-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .range-note {
+            font-size: 12px;
+            color: #8290a5;
+        }
+
+        @media(max-width: 1150px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        @media(max-width: 760px) {
+            .main-wrapper { margin-left: 0; padding: 20px 14px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .stat-card { padding: 14px; }
+            .stat-value { font-size: 20px; }
+            .filter-group { width: 100%; }
+            .filter-group select, .filter-group input { width: 100%; }
+        }
+
+        @media(max-width: 420px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/sidebar :: sidebar('teams')}"></div>
+
+<div class="main-wrapper">
+
+    <div class="page-header">
+        <div>
+            <h1>Employee Performance</h1>
+            <p class="muted">Individual productivity, business activity and performance analytics.</p>
+        </div>
+
+        <a href="/teams" class="back-btn">← Back to Teams</a>
+    </div>
+
+    <section class="employee-card">
+        <div class="employee-info">
+            <div class="avatar"
+                 th:text="${#strings.substring(employee.firstName,0,1).toUpperCase()}">
+                E
+            </div>
+
+            <div>
+                <h2 th:text="${employee.firstName + ' ' + employee.lastName}">
+                    Employee Name
+                </h2>
+
+                <p>
+                    @<span th:text="${employee.username}">username</span>
+                </p>
+
+                <p th:text="${employee.email}">employee@email.com</p>
+            </div>
+        </div>
+
+        <div class="employee-status"
+             th:text="${employee.isActive ? 'ACTIVE EMPLOYEE' : 'INACTIVE EMPLOYEE'}">
+            ACTIVE EMPLOYEE
+        </div>
+    </section>
+
+    <form class="filter-card" method="get"
+          th:action="@{/teams/employee/{id}(id=${employee.id})}">
+
+        <div class="filter-group">
+            <label>Performance period</label>
+            <select name="period" id="period" onchange="toggleDate()">
+                <option value="day" th:selected="${selectedPeriod == 'day'}">Day-wise</option>
+                <option value="week" th:selected="${selectedPeriod == 'week'}">Week-wise</option>
+                <option value="month" th:selected="${selectedPeriod == 'month'}">Month-wise</option>
+                <option value="year" th:selected="${selectedPeriod == 'year'}">Year-wise</option>
+                <option value="all" th:selected="${selectedPeriod == 'all'}">All-time</option>
+            </select>
+        </div>
+
+        <div class="filter-group" id="dateGroup">
+            <label>Select date</label>
+            <input type="date" name="date"
+                   th:value="${selectedDate}">
+        </div>
+
+        <button class="primary-btn" type="submit">Apply Filter</button>
+    </form>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-label">INVOICES GENERATED</div>
+            <div class="stat-value" th:text="${performance.totalInvoices}">0</div>
+            <div class="stat-note">Invoices created by this employee</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">TOTAL INVOICE VALUE</div>
+            <div class="stat-value"
+                 th:text="${'₹ ' + #numbers.formatDecimal(performance.invoiceValue, 1, 'COMMA', 2, 'POINT')}">
+                ₹ 0.00
+            </div>
+            <div class="stat-note">Value of generated invoices</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">PAYMENTS RECORDED</div>
+            <div class="stat-value" th:text="${performance.totalPayments}">0</div>
+            <div class="stat-note">Payments recorded by this employee</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">TOTAL COLLECTION</div>
+            <div class="stat-value"
+                 th:text="${'₹ ' + #numbers.formatDecimal(performance.paymentValue, 1, 'COMMA', 2, 'POINT')}">
+                ₹ 0.00
+            </div>
+            <div class="stat-note">Payment amount recorded</div>
+        </div>
+
+    </div>
+
+    <div class="charts-grid">
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h3>Business Activity Overview</h3>
+                <span class="range-note"
+                      th:text="${selectedPeriod + ' performance'}">Year performance</span>
+            </div>
+
+            <div class="chart-wrap">
+                <canvas id="activityChart"></canvas>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h3>Follow-up Performance</h3>
+            </div>
+
+            <div class="followup-stats">
+                <div class="followup-stat">
+                    <strong th:text="${performance.totalFollowups}">0</strong>
+                    <span>TOTAL</span>
+                </div>
+
+                <div class="followup-stat">
+                    <strong th:text="${performance.completedFollowups}">0</strong>
+                    <span>COMPLETED</span>
+                </div>
+
+                <div class="followup-stat">
+                    <strong th:text="${performance.pendingFollowups}">0</strong>
+                    <span>PENDING</span>
+                </div>
+            </div>
+
+            <div class="chart-wrap">
+                <canvas id="followupChart"></canvas>
+            </div>
+
+            <p class="muted"
+               th:text="${performance.cancelledFollowups + ' follow-ups cancelled'}">
+                0 follow-ups cancelled
+            </p>
+        </section>
+
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <h3>Download Performance Reports</h3>
+            <div class="export-actions">
+                <button type="button" class="export-btn" onclick="exportCSV()">Download CSV</button>
+                <button type="button" class="export-btn" onclick="exportExcel()">Download Excel</button>
+                <button type="button" class="export-btn" onclick="exportPDF()">Download PDF</button>
+            </div>
+        </div>
+        <p class="muted">Exports include the selected employee's activity within the chosen date range.</p>
+    </div>
+
+    <h2 class="section-title">Invoice Activity</h2>
+
+    <div class="table-panel" id="invoicePanel">
+        <div class="table-heading">
+            <h3>Invoices Generated</h3>
+            <span class="range-note"
+                  th:text="${performance.totalInvoices + ' records'}">0 records</span>
+        </div>
+
+        <div class="table-scroll">
+            <table id="invoiceTable">
+                <thead>
+                <tr>
+                    <th>Invoice No.</th>
+                    <th>Client</th>
+                    <th>Issue Date</th>
+                    <th>Status</th>
+                    <th>Amount</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="item : ${performance.invoices}">
+                    <td th:text="${item.number}">INV-001</td>
+                    <td th:text="${item.company}">Client</td>
+                    <td th:text="${item.issueDate}">2026-01-01</td>
+                    <td>
+                        <span class="status issued"
+                              th:text="${item.status}">Issued</span>
+                    </td>
+                    <td th:text="${'₹ ' + #numbers.formatDecimal(item.amount, 1, 'COMMA', 2, 'POINT')}">₹ 0.00</td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(performance.invoices)}">
+                    <td colspan="5" class="empty-row">No invoices found for this period.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <h2 class="section-title">Payment Activity</h2>
+
+    <div class="table-panel" id="paymentPanel">
+        <div class="table-heading">
+            <h3>Payments Recorded</h3>
+            <span class="range-note"
+                  th:text="${performance.totalPayments + ' records'}">0 records</span>
+        </div>
+
+        <div class="table-scroll">
+            <table id="paymentTable">
+                <thead>
+                <tr>
+                    <th>Invoice No.</th>
+                    <th>Client</th>
+                    <th>Payment Date</th>
+                    <th>Method</th>
+                    <th>Amount</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="item : ${performance.payments}">
+                    <td th:text="${item.invoiceNumber}">INV-001</td>
+                    <td th:text="${item.company}">Client</td>
+                    <td th:text="${item.paidOn}">2026-01-01</td>
+                    <td th:text="${item.method}">UPI</td>
+                    <td th:text="${'₹ ' + #numbers.formatDecimal(item.amount, 1, 'COMMA', 2, 'POINT')}">₹ 0.00</td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(performance.payments)}">
+                    <td colspan="5" class="empty-row">No payments found for this period.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <h2 class="section-title">Follow-up Activity</h2>
+
+    <div class="table-panel" id="followupPanel">
+        <div class="table-heading">
+            <h3>Assigned Follow-ups</h3>
+            <span class="range-note"
+                  th:text="${performance.totalFollowups + ' records'}">0 records</span>
+        </div>
+
+        <div class="table-scroll">
+            <table id="followupTable">
+                <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Channel</th>
+                    <th>Created Date</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="item : ${performance.followups}">
+                    <td th:text="${item.company}">Client</td>
+                    <td th:text="${item.channel}">Call</td>
+                    <td th:text="${item.createdDate}">2026-01-01</td>
+                    <td th:text="${item.dueDate}">2026-01-02</td>
+                    <td>
+                        <span class="status"
+                              th:classappend="${#strings.toLowerCase(item.status)}"
+                              th:text="${item.status}">Pending</span>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(performance.followups)}">
+                    <td colspan="5" class="empty-row">No follow-ups found for this period.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script th:inline="javascript">
+    const labels = /*[[${performance.chartLabels}]]*/ [];
+    const invoiceValues = /*[[${performance.chartInvoiceValues}]]*/ [];
+    const paymentValues = /*[[${performance.chartPaymentValues}]]*/ [];
+    const followupValues = /*[[${performance.chartFollowupCounts}]]*/ [];
+
+    const completed = /*[[${performance.completedFollowups}]]*/ 0;
+    const pending = /*[[${performance.pendingFollowups}]]*/ 0;
+    const cancelled = /*[[${performance.cancelledFollowups}]]*/ 0;
+
+    function toggleDate() {
+        const period = document.getElementById('period').value;
+        document.getElementById('dateGroup').style.display =
+            period === 'all' ? 'none' : 'flex';
+    }
+
+    toggleDate();
+
+    new Chart(document.getElementById('activityChart'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Invoice Value (₹)',
+                    data: invoiceValues,
+                    borderColor: '#3678e5',
+                    backgroundColor: 'rgba(54,120,229,.10)',
+                    fill: true,
+                    tension: .35,
+                    yAxisID: 'money'
+                },
+                {
+                    label: 'Payments (₹)',
+                    data: paymentValues,
+                    borderColor: '#13a77b',
+                    backgroundColor: 'rgba(19,167,123,.08)',
+                    fill: true,
+                    tension: .35,
+                    yAxisID: 'money'
+                },
+                {
+                    label: 'Follow-ups',
+                    data: followupValues,
+                    borderColor: '#e6a23c',
+                    backgroundColor: 'rgba(230,162,60,.08)',
+                    tension: .35,
+                    yAxisID: 'count'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'bottom' }
+            },
+            scales: {
+                money: {
+                    type: 'linear',
+                    position: 'left',
+                    beginAtZero: true,
+                    title: { display: true, text: 'Amount (₹)' }
+                },
+                count: {
+                    type: 'linear',
+                    position: 'right',
+                    beginAtZero: true,
+                    grid: { drawOnChartArea: false },
+                    title: { display: true, text: 'Follow-ups' }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('followupChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Completed', 'Pending', 'Cancelled'],
+            datasets: [{
+                data: [completed, pending, cancelled],
+                backgroundColor: ['#16a36a', '#e8a33c', '#e16b6b'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            },
+            cutout: '68%'
+        }
+    });
+
+    function getTableRows(tableId) {
+        const table = document.getElementById(tableId);
+        const headers = [...table.querySelectorAll('thead th')]
+            .map(th => th.innerText.trim());
+
+        const rows = [...table.querySelectorAll('tbody tr')]
+            .filter(row => !row.querySelector('.empty-row'))
+            .map(row => [...row.querySelectorAll('td')]
+                .map(td => td.innerText.trim()));
+
+        return { headers, rows };
+    }
+
+    function allReportData() {
+        return {
+            Invoices: getTableRows('invoiceTable'),
+            Payments: getTableRows('paymentTable'),
+            Followups: getTableRows('followupTable')
+        };
+    }
+
+    function exportCSV() {
+        const sections = allReportData();
+        let csv = '';
+
+        Object.entries(sections).forEach(([name, data]) => {
+            csv += name + '\n';
+            csv += data.headers.map(escapeCSV).join(',') + '\n';
+
+            data.rows.forEach(row => {
+                csv += row.map(escapeCSV).join(',') + '\n';
+            });
+
+            csv += '\n';
+        });
+
+        downloadFile(
+            '\uFEFF' + csv,
+            'employee-performance.csv',
+            'text/csv;charset=utf-8;'
+        );
+    }
+
+    function escapeCSV(value) {
+        return '"' + String(value).replace(/"/g, '""') + '"';
+    }
+
+    function exportExcel() {
+        if (typeof XLSX === 'undefined') {
+            alert('Excel export library could not be loaded.');
+            return;
+        }
+
+        const workbook = XLSX.utils.book_new();
+        const sections = allReportData();
+
+        Object.entries(sections).forEach(([name, data]) => {
+            const worksheet = XLSX.utils.aoa_to_sheet([
+                data.headers,
+                ...data.rows
+            ]);
+
+            XLSX.utils.book_append_sheet(
+                workbook,
+                worksheet,
+                name.substring(0, 31)
+            );
+        });
+
+        XLSX.writeFile(workbook, 'employee-performance.xlsx');
+    }
+
+    function exportPDF() {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+            alert('PDF export library could not be loaded.');
+            return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        const employeeName =
+            document.querySelector('.employee-info h2').innerText;
+
+        doc.setFontSize(17);
+        doc.text('Employee Performance Report', 14, 17);
+
+        doc.setFontSize(10);
+        doc.text('Employee: ' + employeeName, 14, 25);
+        doc.text('Generated: ' + new Date().toLocaleString('en-IN'), 14, 32);
+
+        const sections = allReportData();
+        let y = 42;
+
+        Object.entries(sections).forEach(([name, data]) => {
+            if (y > 240) {
+                doc.addPage();
+                y = 20;
+            }
+
+            doc.setFontSize(13);
+            doc.text(name, 14, y);
+            y += 5;
+
+            doc.autoTable({
+                startY: y,
+                head: [data.headers],
+                body: data.rows.length
+    ? data.rows
+    : [data.headers.map((header, index) =>
+        index === 0 ? 'No records' : ''
+      )],
+                theme: 'grid',
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [35, 70, 112] },
+                margin: { left: 14, right: 14 }
+            });
+
+            y = doc.lastAutoTable.finalY + 13;
+        });
+
+        doc.save('employee-performance.pdf');
+    }
+
+    function downloadFile(content, filename, type) {
+        const blob = new Blob([content], { type: type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.download = filename;
+        link.click();
+
+        URL.revokeObjectURL(url);
+    }
+</script>
+
+</body>
+</html>

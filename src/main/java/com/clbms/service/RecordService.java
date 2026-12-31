@@ -137,13 +137,24 @@ public class RecordService {
     finance.check(b, old);
 
     if (id == null) {
-      if (b instanceof Invoice invoice) {
-        Authentication auth =
-                SecurityContextHolder.getContext().getAuthentication();
 
-        if (auth != null && auth.isAuthenticated()
-                && !"anonymousUser".equals(auth.getPrincipal())) {
-          invoice.createdByUsername = auth.getName();
+      Authentication auth =
+              SecurityContextHolder.getContext().getAuthentication();
+
+      if (auth != null && auth.isAuthenticated()
+              && !"anonymousUser".equals(auth.getPrincipal())) {
+
+        String username = auth.getName();
+
+        if (b instanceof Invoice invoice) {
+          invoice.createdByUsername = username;
+        }
+
+        if (b instanceof Payment payment) {
+          payment.createdBy = em.createQuery(
+                          "from User u where u.username = :username", User.class)
+                  .setParameter("username", username)
+                  .getSingleResult();
         }
       }
 
